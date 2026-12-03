@@ -1155,6 +1155,50 @@ export const ProjectDetailResponseSchema = {
     description: 'Full project detail including contributor stats and metadata.\n\n``metadata`` is the normalised form of the ``project_metadata`` JSONB column.'
 } as const;
 
+export const ProjectMaintainerSchema = {
+    properties: {
+        github_login: {
+            type: 'string',
+            title: 'Github Login'
+        },
+        evidence: {
+            anyOf: [
+                {
+                    items: {
+                        oneOf: [
+                            {
+                                $ref: '#/components/schemas/StroopiesMaintainerEvidence'
+                            },
+                            {
+                                $ref: '#/components/schemas/ProposalMaintainerEvidence'
+                            }
+                        ],
+                        discriminator: {
+                            propertyName: 'source',
+                            mapping: {
+                                project_page: '#/components/schemas/ProposalMaintainerEvidence',
+                                proposal: '#/components/schemas/ProposalMaintainerEvidence',
+                                stroopies: '#/components/schemas/StroopiesMaintainerEvidence'
+                            }
+                        }
+                    },
+                    type: 'array'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Evidence'
+        }
+    },
+    type: 'object',
+    required: [
+        'github_login'
+    ],
+    title: 'ProjectMaintainer',
+    description: 'A reviewed GitHub maintainer declaration for a project.'
+} as const;
+
 export const ProjectMetadataSchema = {
     properties: {
         scf_submissions: {
@@ -1219,6 +1263,31 @@ export const ProjectMetadataSchema = {
                 }
             ],
             title: 'X Profile'
+        },
+        first_released: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'First Released'
+        },
+        maintainers: {
+            anyOf: [
+                {
+                    items: {
+                        $ref: '#/components/schemas/ProjectMaintainer'
+                    },
+                    type: 'array'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Maintainers'
         },
         total_awarded_usd: {
             anyOf: [
@@ -1412,6 +1481,35 @@ export const ProjectTypeSchema = {
     ],
     title: 'ProjectType',
     description: 'Classification of a Project within the PG Atlas universe.'
+} as const;
+
+export const ProposalMaintainerEvidenceSchema = {
+    properties: {
+        source: {
+            type: 'string',
+            enum: [
+                'project_page',
+                'proposal'
+            ],
+            title: 'Source'
+        },
+        path: {
+            type: 'string',
+            title: 'Path'
+        },
+        commit_sha: {
+            type: 'string',
+            title: 'Commit Sha'
+        }
+    },
+    type: 'object',
+    required: [
+        'source',
+        'path',
+        'commit_sha'
+    ],
+    title: 'ProposalMaintainerEvidence',
+    description: 'Evidence identifying a maintainer through a project-page or proposal source.'
 } as const;
 
 export const RepoContributorSummarySchema = {
@@ -2091,6 +2189,32 @@ export const SpdxValidationFailedSchema = {
     ],
     title: 'SpdxValidationFailed',
     description: 'Custom validation failure returned by SPDX submissions.'
+} as const;
+
+export const StroopiesMaintainerEvidenceSchema = {
+    properties: {
+        source: {
+            type: 'string',
+            const: 'stroopies',
+            title: 'Source'
+        },
+        token_id: {
+            type: 'integer',
+            title: 'Token Id'
+        },
+        ledger: {
+            type: 'integer',
+            title: 'Ledger'
+        }
+    },
+    type: 'object',
+    required: [
+        'source',
+        'token_id',
+        'ledger'
+    ],
+    title: 'StroopiesMaintainerEvidence',
+    description: 'Evidence identifying a maintainer through a Stroopies membership record.'
 } as const;
 
 export const SubmissionStatusSchema = {

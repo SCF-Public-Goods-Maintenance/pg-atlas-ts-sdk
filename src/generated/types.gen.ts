@@ -725,6 +725,22 @@ export type ProjectDetailResponse = {
 };
 
 /**
+ * ProjectMaintainer
+ *
+ * A reviewed GitHub maintainer declaration for a project.
+ */
+export type ProjectMaintainer = {
+    /**
+     * Github Login
+     */
+    github_login: string;
+    /**
+     * Evidence
+     */
+    evidence?: Array<StroopiesMaintainerEvidence | ProposalMaintainerEvidence> | null;
+};
+
+/**
  * ProjectMetadata
  *
  * Validates and normalises the ``project_metadata`` JSONB column on ``Project``.
@@ -759,6 +775,14 @@ export type ProjectMetadata = {
      * X Profile
      */
     x_profile?: string | null;
+    /**
+     * First Released
+     */
+    first_released?: string | null;
+    /**
+     * Maintainers
+     */
+    maintainers?: Array<ProjectMaintainer> | null;
     /**
      * Total Awarded Usd
      */
@@ -841,6 +865,26 @@ export type ProjectSummary = {
  * Classification of a Project within the PG Atlas universe.
  */
 export type ProjectType = 'public-good' | 'scf-project';
+
+/**
+ * ProposalMaintainerEvidence
+ *
+ * Evidence identifying a maintainer through a project-page or proposal source.
+ */
+export type ProposalMaintainerEvidence = {
+    /**
+     * Source
+     */
+    source: 'project_page' | 'proposal';
+    /**
+     * Path
+     */
+    path: string;
+    /**
+     * Commit Sha
+     */
+    commit_sha: string;
+};
 
 /**
  * RepoContributorSummary
@@ -1215,6 +1259,26 @@ export type SpdxValidationFailed = {
      * Messages
      */
     messages: Array<string>;
+};
+
+/**
+ * StroopiesMaintainerEvidence
+ *
+ * Evidence identifying a maintainer through a Stroopies membership record.
+ */
+export type StroopiesMaintainerEvidence = {
+    /**
+     * Source
+     */
+    source: 'stroopies';
+    /**
+     * Token Id
+     */
+    token_id: number;
+    /**
+     * Ledger
+     */
+    ledger: number;
 };
 
 /**
