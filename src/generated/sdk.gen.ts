@@ -63,6 +63,7 @@ export const getMetadata = <ThrowOnError extends boolean = false>(options?: Opti
  *
  * - **project_type**: filter by `public-good` or `scf-project`.
  * - **activity_status**: filter by lifecycle status (`live`, `in-dev`, etc.).
+ * - **forge_owner**: projects with at least one repository owned by this account (exact, case-insensitive).
  * - **search**: case-insensitive substring match on `display_name`.
  * - **sort**: comma-separated `field:direction` pairs for server-side ordering.
  * - **category**: filter by exact project category string.
@@ -124,6 +125,7 @@ export const getProject = <ThrowOnError extends boolean = false>(options: Option
  * Paginated list of in-ecosystem repos with optional filters and sorting.
  *
  * - **project_id**: filter to repos belonging to a specific project.
+ * - **forge_owner**: repositories owned by this account (exact, case-insensitive).
  * - **search**: case-insensitive substring match on `display_name`.
  * - **sort**: comma-separated `field:direction` pairs for server-side ordering.
  * - Default order is `canonical_id` for deterministic pagination.

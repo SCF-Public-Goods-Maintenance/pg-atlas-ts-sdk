@@ -7,7 +7,7 @@
       "name": "Mozilla Public License v2.0",
       "identifier": "MPL-2.0"
     },
-    "version": "0.9.0"
+    "version": "0.10.0"
   },
   "paths": {
     "/health": {
@@ -199,10 +199,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Filter by repository_claim (exact match)",
+              "description": "Filter by repository_claim (case-insensitive match)",
               "title": "Repository"
             },
-            "description": "Filter by repository_claim (exact match)"
+            "description": "Filter by repository_claim (case-insensitive match)"
           },
           {
             "name": "limit",
@@ -415,7 +415,7 @@
           "Source: PG Atlas"
         ],
         "summary": "List projects",
-        "description": "Paginated list of SCF-funded projects with optional filters and sorting.\n\n- **project_type**: filter by `public-good` or `scf-project`.\n- **activity_status**: filter by lifecycle status (`live`, `in-dev`, etc.).\n- **search**: case-insensitive substring match on `display_name`.\n- **sort**: comma-separated `field:direction` pairs for server-side ordering.\n- **category**: filter by exact project category string.\n- Default order is `canonical_id` for deterministic pagination.",
+        "description": "Paginated list of SCF-funded projects with optional filters and sorting.\n\n- **project_type**: filter by `public-good` or `scf-project`.\n- **activity_status**: filter by lifecycle status (`live`, `in-dev`, etc.).\n- **forge_owner**: projects with at least one repository owned by this account (exact, case-insensitive).\n- **search**: case-insensitive substring match on `display_name`.\n- **sort**: comma-separated `field:direction` pairs for server-side ordering.\n- **category**: filter by exact project category string.\n- Default order is `canonical_id` for deterministic pagination.",
         "operationId": "list_projects",
         "parameters": [
           {
@@ -449,6 +449,26 @@
               ],
               "title": "Activity Status"
             }
+          },
+          {
+            "name": "forge_owner",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "^[^/\\s\\x00]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact, case-insensitive owner segment of a repository ID (e.g. stellar in pkg:github/stellar/sdk).",
+              "title": "Forge Owner"
+            },
+            "description": "Exact, case-insensitive owner segment of a repository ID (e.g. stellar in pkg:github/stellar/sdk)."
           },
           {
             "name": "search",
@@ -1062,7 +1082,7 @@
           "Source: deps.dev"
         ],
         "summary": "List repos",
-        "description": "Paginated list of in-ecosystem repos with optional filters and sorting.\n\n- **project_id**: filter to repos belonging to a specific project.\n- **search**: case-insensitive substring match on `display_name`.\n- **sort**: comma-separated `field:direction` pairs for server-side ordering.\n- Default order is `canonical_id` for deterministic pagination.",
+        "description": "Paginated list of in-ecosystem repos with optional filters and sorting.\n\n- **project_id**: filter to repos belonging to a specific project.\n- **forge_owner**: repositories owned by this account (exact, case-insensitive).\n- **search**: case-insensitive substring match on `display_name`.\n- **sort**: comma-separated `field:direction` pairs for server-side ordering.\n- Default order is `canonical_id` for deterministic pagination.",
         "operationId": "list_repos",
         "parameters": [
           {
@@ -1080,6 +1100,26 @@
               ],
               "title": "Project Id"
             }
+          },
+          {
+            "name": "forge_owner",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 256,
+                  "pattern": "^[^/\\s\\x00]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact, case-insensitive owner segment of a repository ID (e.g. stellar in pkg:github/stellar/sdk).",
+              "title": "Forge Owner"
+            },
+            "description": "Exact, case-insensitive owner segment of a repository ID (e.g. stellar in pkg:github/stellar/sdk)."
           },
           {
             "name": "search",
@@ -4142,6 +4182,17 @@
             ],
             "title": "Error Detail"
           },
+          "replaced_by_submission_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaced By Submission Id"
+          },
           "submitted_at": {
             "type": "string",
             "format": "date-time",
@@ -4180,6 +4231,7 @@
           "artifact_path",
           "status",
           "error_detail",
+          "replaced_by_submission_id",
           "submitted_at",
           "processed_at"
         ],
@@ -4254,6 +4306,17 @@
             ],
             "title": "Error Detail"
           },
+          "replaced_by_submission_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaced By Submission Id"
+          },
           "submitted_at": {
             "type": "string",
             "format": "date-time",
@@ -4281,6 +4344,7 @@
           "artifact_path",
           "status",
           "error_detail",
+          "replaced_by_submission_id",
           "submitted_at",
           "processed_at"
         ],
@@ -4358,10 +4422,11 @@
         "enum": [
           "pending",
           "processed",
-          "failed"
+          "failed",
+          "skipped"
         ],
         "title": "SubmissionStatus",
-        "description": "Processing state of an artifact-linked audit record."
+        "description": "Processing state of an artifact-linked audit record.\n\n``skipped`` is terminal and never eligible for normal backlog or failed-row\nretry selection; it distinguishes redirects, duplicates, and superseded\nsubmissions from failed and processed submissions."
       },
       "ValidationError": {
         "properties": {

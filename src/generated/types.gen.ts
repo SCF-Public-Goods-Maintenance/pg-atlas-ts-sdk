@@ -1145,6 +1145,10 @@ export type SbomSubmissionDetailResponse = {
      */
     error_detail: string | null;
     /**
+     * Replaced By Submission Id
+     */
+    replaced_by_submission_id: number | null;
+    /**
      * Submitted At
      */
     submitted_at: string;
@@ -1220,6 +1224,10 @@ export type SbomSubmissionResponse = {
      */
     error_detail: string | null;
     /**
+     * Replaced By Submission Id
+     */
+    replaced_by_submission_id: number | null;
+    /**
      * Submitted At
      */
     submitted_at: string;
@@ -1285,8 +1293,12 @@ export type StroopiesMaintainerEvidence = {
  * SubmissionStatus
  *
  * Processing state of an artifact-linked audit record.
+ *
+ * ``skipped`` is terminal and never eligible for normal backlog or failed-row
+ * retry selection; it distinguishes redirects, duplicates, and superseded
+ * submissions from failed and processed submissions.
  */
-export type SubmissionStatus = 'pending' | 'processed' | 'failed';
+export type SubmissionStatus = 'pending' | 'processed' | 'failed' | 'skipped';
 
 /**
  * ValidationError
@@ -1359,7 +1371,7 @@ export type ListSbomSubmissionsData = {
         /**
          * Repository
          *
-         * Filter by repository_claim (exact match)
+         * Filter by repository_claim (case-insensitive match)
          */
         repository?: string | null;
         /**
@@ -1522,6 +1534,12 @@ export type ListProjectsData = {
          * Activity Status
          */
         activity_status?: ActivityStatus | null;
+        /**
+         * Forge Owner
+         *
+         * Exact, case-insensitive owner segment of a repository ID (e.g. stellar in pkg:github/stellar/sdk).
+         */
+        forge_owner?: string | null;
         /**
          * Search
          */
@@ -1808,6 +1826,12 @@ export type ListReposData = {
          * Project Id
          */
         project_id?: number | null;
+        /**
+         * Forge Owner
+         *
+         * Exact, case-insensitive owner segment of a repository ID (e.g. stellar in pkg:github/stellar/sdk).
+         */
+        forge_owner?: string | null;
         /**
          * Search
          */

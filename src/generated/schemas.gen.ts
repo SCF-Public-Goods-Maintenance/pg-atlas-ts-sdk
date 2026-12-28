@@ -2000,6 +2000,17 @@ export const SbomSubmissionDetailResponseSchema = {
             ],
             title: 'Error Detail'
         },
+        replaced_by_submission_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Replaced By Submission Id'
+        },
         submitted_at: {
             type: 'string',
             format: 'date-time',
@@ -2038,6 +2049,7 @@ export const SbomSubmissionDetailResponseSchema = {
         'artifact_path',
         'status',
         'error_detail',
+        'replaced_by_submission_id',
         'submitted_at',
         'processed_at'
     ],
@@ -2114,6 +2126,17 @@ export const SbomSubmissionResponseSchema = {
             ],
             title: 'Error Detail'
         },
+        replaced_by_submission_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Replaced By Submission Id'
+        },
         submitted_at: {
             type: 'string',
             format: 'date-time',
@@ -2141,6 +2164,7 @@ export const SbomSubmissionResponseSchema = {
         'artifact_path',
         'status',
         'error_detail',
+        'replaced_by_submission_id',
         'submitted_at',
         'processed_at'
     ],
@@ -2222,10 +2246,11 @@ export const SubmissionStatusSchema = {
     enum: [
         'pending',
         'processed',
-        'failed'
+        'failed',
+        'skipped'
     ],
     title: 'SubmissionStatus',
-    description: 'Processing state of an artifact-linked audit record.'
+    description: 'Processing state of an artifact-linked audit record.\n\n``skipped`` is terminal and never eligible for normal backlog or failed-row\nretry selection; it distinguishes redirects, duplicates, and superseded\nsubmissions from failed and processed submissions.'
 } as const;
 
 export const ValidationErrorSchema = {
